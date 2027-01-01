@@ -29,7 +29,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Could not verify your secure session. Please sign in again.");
-    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Workspace access is unavailable.");
     if(!cancelled){const available=Array.isArray(body.memberships)?body.memberships.filter((m:any)=>typeof m.scope_id==="string"&&typeof m.workspace_name==="string"):[];setWorkspaces(available);setSelectedWorkspaceId(current=>available.some((m:any)=>m.scope_id===current)?current:(available[0]?.scope_id??""));setWorkspaceAccess(available.length>0);setWorkspaceMessage("Workspace access verified.");}
@@ -49,7 +49,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Secure session unavailable.");
-    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
     if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],branches:Array.isArray(body.branches)?body.branches:[],products:Array.isArray(body.products)?body.products:[],recentSales:Array.isArray(body.recentSales)?body.recentSales:[]});setOverviewStatus("ready");}
@@ -59,7 +59,7 @@ export default function App(){
   }
   loadOverview();
   return ()=>{cancelled=true;};
- },[workspaceAccess,session?.user?.id]);
+ },[workspaceAccess,selectedWorkspaceId,session?.user?.id]);
  async function createRecord(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=e.currentTarget;
@@ -79,7 +79,7 @@ export default function App(){
    else if(payload.kind==="journal")endpoint="/api/create-journal";
    else if(payload.kind==="leave")endpoint="/api/create-leave-request";
    else if(payload.kind==="adjust_stock"){endpoint="/api/adjust-stock";payload.quantity_delta=Number(payload.quantity_delta);}
-   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify(payload)});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"The record could not be saved.");
    form.reset();
@@ -87,13 +87,13 @@ export default function App(){
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],branches:Array.isArray(data.branches)?data.branches:[],products:Array.isArray(data.products)?data.products:[],recentSales:Array.isArray(data.recentSales)?data.recentSales:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
  }
- async function loadSaleReceipt(id:string){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/sale-receipt?sale_id="+encodeURIComponent(id),{headers:{Authorization:"Bearer "+t.data.token}});const b=await r.json();if(!r.ok)throw new Error(b.error||"Receipt could not be loaded.");setSaleReceipt(b.receipt);}catch(e){setCreateMessage(e instanceof Error?e.message:"Receipt could not be loaded.");}finally{setCreateBusy(false);}}
+ async function loadSaleReceipt(id:string){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/sale-receipt?sale_id="+encodeURIComponent(id),{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});const b=await r.json();if(!r.ok)throw new Error(b.error||"Receipt could not be loaded.");setSaleReceipt(b.receipt);}catch(e){setCreateMessage(e instanceof Error?e.message:"Receipt could not be loaded.");}finally{setCreateBusy(false);}}
  function handleBarcodeKey(e:KeyboardEvent<HTMLInputElement>){if(e.key!=="Enter")return;e.preventDefault();const value=barcodeInput.trim();const found=(overview?.products??[]).find(p=>p.barcode===value||p.sku.toLowerCase()===value.toLowerCase());if(found){setSelectedProductId(found.id);setBarcodeInput("");setCreateMessage("Scanned "+found.name+".");}else{setCreateMessage("No active product matches that barcode or SKU.");}}
  async function createWorkspace(e:FormEvent){
   e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
@@ -101,7 +101,7 @@ export default function App(){
    const tokenResult=await authClient.token();
    const token=tokenResult.data?.token;
    if(!token)throw new Error("Your session could not be verified. Please sign in again.");
-   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({name:workspaceName})});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
    setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
