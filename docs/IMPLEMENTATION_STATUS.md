@@ -59,3 +59,7 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 - `GET /api/sale-receipt?sale_id=...` returns tenant-scoped sale details, item snapshots and payment records. The workspace lists recent sales and supports receipt preview/printing.
 - The existing checkout CTE combines duplicate product lines, locks the branch to serialize stock changes, verifies branch stock and writes sale, items, cash payment and stock movements atomically.
 - The latest barcode and receipt changes still need a fresh frontend build and authenticated checkout/receipt browser test. M-Pesa payments, refunds with actual cash/provider settlement, purchase orders and supplier management remain outstanding.
+
+
+## Latest development build verification (1 January 2027)
+- After the barcode and receipt updates, `npm install --no-audit --no-fund` and `npm run build` passed in a Node 22 sandbox. This is a frontend production build, not authenticated end-to-end verification.
