@@ -52,3 +52,10 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## Barcode checkout and receipts
+- The product catalogue now exposes barcode values to checkout. Cashiers can scan a barcode or enter a SKU and press Enter to select the matching product before completing a sale.
+- `GET /api/sale-receipt?sale_id=...` returns tenant-scoped sale details, item snapshots and payment records. The workspace lists recent sales and supports receipt preview/printing.
+- The existing checkout CTE combines duplicate product lines, locks the branch to serialize stock changes, verifies branch stock and writes sale, items, cash payment and stock movements atomically.
+- The latest barcode and receipt changes still need a fresh frontend build and authenticated checkout/receipt browser test. M-Pesa payments, refunds with actual cash/provider settlement, purchase orders and supplier management remain outstanding.
