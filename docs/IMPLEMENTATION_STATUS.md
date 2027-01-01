@@ -39,3 +39,10 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 ## Inventory receiving and adjustments
 
 `POST /api/adjust-stock` records a positive or negative stock movement with a required reason. Owners, managers and stock controllers can use it; the branch and product must belong to the current organisation, and adjustments cannot make stock negative. It uses the same branch lock as checkout to coordinate concurrent inventory changes. A dedicated receiving/purchase-order workflow and UI remain outstanding; the endpoint is not browser-tested.
+
+
+## Inventory adjustment interface
+- Added a branch/product stock movement form for positive receipts and negative corrections.
+- The UI uses `POST /api/adjust-stock`; the API enforces owner/manager/stock-controller permissions, organisation ownership, required reason and non-negative stock balance.
+- Retail overview now fails closed when the user has multiple organisation memberships pending an explicit selector.
+- Supplier purchase orders and formal receiving against purchase orders remain separate future work.
