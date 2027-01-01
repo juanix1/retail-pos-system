@@ -7,9 +7,12 @@ export default function App(){
  const [workspaceLoading,setWorkspaceLoading]=useState(true);
  const [workspaceAccess,setWorkspaceAccess]=useState(false);
  const [workspaceMessage,setWorkspaceMessage]=useState("Checking your workspace access…");
+ const [workspaceName,setWorkspaceName]=useState("");
+ const [workspaceBusy,setWorkspaceBusy]=useState(false);
  useEffect(()=>{
   let cancelled=false;
   async function checkWorkspace(){
+   setWorkspaceLoading(true);setWorkspaceAccess(false);
    if(!session?.user){setWorkspaceLoading(false);setWorkspaceAccess(false);return;}
    try{
     const tokenResult=await authClient.token();
@@ -26,11 +29,24 @@ export default function App(){
   checkWorkspace();
   return ()=>{cancelled=true;};
  },[session?.user?.id]);
+ async function createWorkspace(e:FormEvent){
+  e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
+  try{
+   const tokenResult=await authClient.token();
+   const token=tokenResult.data?.token;
+   if(!token)throw new Error("Your session could not be verified. Please sign in again.");
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const body=await result.json();
+   if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
+   setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
+  }catch(error){setWorkspaceMessage(error instanceof Error?error.message:"Workspace setup failed.");}
+  finally{setWorkspaceBusy(false);}
+ }
 
  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [active,setActive]=useState<string>(product.nav[0]);
  async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const result=await authClient.signIn.email({email,password});if(result.error)setError(result.error.message||"Sign-in failed. Check your details.");}catch(err){setError(err instanceof Error?err.message:"Unable to sign in.");}finally{setBusy(false);}}
  if(isPending||workspaceLoading)return <main className="auth-shell"><div className="auth-card">Checking secure workspace access…</div></main>;
- if(session?.user&&!workspaceAccess)return <main className="auth-shell"><section className="auth-card"><div className="brand-mark">!</div><p className="eyebrow">ACCESS CONTROL</p><h1>Workspace access pending.</h1><p className="muted">{workspaceMessage}</p><p className="fine">Your account must be invited to an organisation before business records become available. Contact your workspace administrator.</p><button onClick={()=>authClient.signOut()}>Sign out</button></section></main>;
+ if(session?.user&&!workspaceAccess)return <main className="auth-shell"><section className="auth-card"><div className="brand-mark">!</div><p className="eyebrow">ACCESS CONTROL</p><h1>Workspace access pending.</h1><p className="muted">{workspaceMessage}</p><p className="fine">Create your first workspace below, or ask an administrator to invite you to an existing one.</p><button onClick={()=>authClient.signOut()}>Sign out</button></section></main>;
  if(isPending)return <main className="auth-shell"><div className="auth-card">Loading secure workspace…</div></main>;
  if(!session?.user)return <main className="auth-shell"><section className="auth-card"><div className="brand-mark">{product.name.slice(0,1)}</div><p className="eyebrow">{product.tag}</p><h1>Welcome back.</h1><p className="muted">Sign in to your {product.name} workspace.</p><form onSubmit={signIn}><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>{error&&<p className="error" role="alert">{error}</p>}<button disabled={busy}>{busy?"Signing in…":"Sign in securely"}</button></form><p className="fine">New workspace accounts will be provisioned by your administrator.</p></section></main>;
  return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark">{product.name.slice(0,1)}</span><span>{product.name}</span></div><p className="eyebrow side-label">{product.tag}</p><nav>{product.nav.map(item=><button key={item} className={active===item?"nav-item active":"nav-item"} onClick={()=>setActive(item)}>{item}</button>)}</nav><div className="side-foot"><span className="online-dot"/>Workspace connected</div></aside><main className="main"><header className="topbar"><div><span className="eyebrow">WORKSPACE / {active.toUpperCase()}</span><h1>{active}</h1></div><div className="user-area"><span>{session.user.name||session.user.email}</span><button className="quiet" onClick={()=>authClient.signOut()}>Sign out</button></div></header><section className="welcome"><div><p className="eyebrow">OPERATIONS SNAPSHOT</p><h2>{product.desc}</h2><p className="muted">A live-ready workspace foundation. Connect operational records and invite your team as setup progresses.</p></div><div className="date-chip">FRIDAY · 01 JAN 2027</div></section><section className="metric-grid">{product.cards.map(([label,value,note])=><article className="metric" key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</section><section className="panel"><div className="panel-head"><div><p className="eyebrow">WORK QUEUE</p><h3>{active==="Floor"?"Service activity":active==="Inbox"?"Conversation queue":active==="All documents"?"Recently controlled records":active==="General ledger"?"Ledger activity":active==="People"?"People operations":active==="Projects"?"Delivery overview":active==="Trade overview"?"Trade activity":"Recent activity"}</h3></div><span className="demo-label">Sample interface data</span></div><div className="table-wrap"><table><thead><tr><th>REFERENCE</th><th>DETAIL</th><th>VALUE / CONTEXT</th><th>STATUS</th></tr></thead><tbody>{product.rows.map((row,i)=><tr key={row[0]}>{row.map((cell,j)=><td key={j}>{j===3?<span className={"status s"+i}>{cell}</span>:cell}</td>)}</tr>)}</tbody></table></div></section><footer>Secure workspace · {product.name} · Development environment</footer></main></div>
