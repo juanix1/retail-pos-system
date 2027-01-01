@@ -34,3 +34,8 @@ Cash checkout now creates a confirmed `payment_records` row in the same SQL stat
 ## Inventory availability safeguard
 
 Cash checkout now aggregates duplicate product lines, locks the selected active branch row to serialize checkout attempts at that branch, calculates each product's stock from branch stock movements, and refuses the sale if any requested quantity exceeds available stock. The sale, payment record and negative stock movements remain one SQL statement. Inventory receiving and adjustments are still needed to maintain stock; this safeguard has not yet been deployed or browser-tested.
+
+
+## Inventory receiving and adjustments
+
+`POST /api/adjust-stock` records a positive or negative stock movement with a required reason. Owners, managers and stock controllers can use it; the branch and product must belong to the current organisation, and adjustments cannot make stock negative. It uses the same branch lock as checkout to coordinate concurrent inventory changes. A dedicated receiving/purchase-order workflow and UI remain outstanding; the endpoint is not browser-tested.
