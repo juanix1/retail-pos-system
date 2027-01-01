@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { authClient } from "./auth";
 import { product } from "./product";
 
@@ -90,7 +90,7 @@ export default function App(){
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
  }
- function handleBarcodeKey(e:React.KeyboardEvent<HTMLInputElement>){if(e.key!=="Enter")return;e.preventDefault();const value=barcodeInput.trim();const found=(overview?.products??[]).find(p=>p.barcode===value||p.sku.toLowerCase()===value.toLowerCase());if(found){setSelectedProductId(found.id);setBarcodeInput("");setCreateMessage("Scanned "+found.name+".");}else{setCreateMessage("No active product matches that barcode or SKU.");}}
+ function handleBarcodeKey(e:KeyboardEvent<HTMLInputElement>){if(e.key!=="Enter")return;e.preventDefault();const value=barcodeInput.trim();const found=(overview?.products??[]).find(p=>p.barcode===value||p.sku.toLowerCase()===value.toLowerCase());if(found){setSelectedProductId(found.id);setBarcodeInput("");setCreateMessage("Scanned "+found.name+".");}else{setCreateMessage("No active product matches that barcode or SKU.");}}
  async function createWorkspace(e:FormEvent){
   e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
   try{
