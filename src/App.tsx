@@ -8,6 +8,8 @@ export default function App(){
  const [workspaceAccess,setWorkspaceAccess]=useState(false);
  const [workspaceMessage,setWorkspaceMessage]=useState("Checking your workspace access…");
  const [workspaceName,setWorkspaceName]=useState("");
+ const [fullName,setFullName]=useState("");
+ const [mode,setMode]=useState<"signin"|"signup">("signin");
  const [workspaceBusy,setWorkspaceBusy]=useState(false);
  const [overview,setOverview]=useState<{metrics:string[][];records:string[][]}|null>(null);
  const [overviewStatus,setOverviewStatus]=useState<"loading"|"ready"|"error">("loading");
