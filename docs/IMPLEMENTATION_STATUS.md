@@ -14,3 +14,9 @@ Counterpoint — live dashboard reads active products and today's sales; authori
 ## Verification status
 
 SQL query shapes and insert column sets were checked against the existing development-branch PostgreSQL schemas with non-executing EXPLAIN statements. The newest frontend and API changes still require a successful Vercel preview build and authenticated browser testing before they can be called deployed or end-to-end verified.
+
+## Next-stage operational endpoint
+
+`POST /api/create-sale` creates a completed sale, snapshots product names/prices into sale lines, and writes negative stock movements. Branch and product ownership are checked. Inventory availability/oversell prevention and payment tender records still need to be added.
+
+The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
