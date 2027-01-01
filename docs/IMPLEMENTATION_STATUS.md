@@ -30,3 +30,7 @@ The form and API are committed to the development branch. The current deployment
 ## Additional safeguards
 
 Cash checkout now creates a confirmed `payment_records` row in the same SQL statement as the completed sale and stock movements. M-Pesa/card provider confirmation is not yet integrated; the current form is explicitly cash-only.
+
+## Inventory availability safeguard
+
+Cash checkout now aggregates duplicate product lines, locks the selected active branch row to serialize checkout attempts at that branch, calculates each product's stock from branch stock movements, and refuses the sale if any requested quantity exceeds available stock. The sale, payment record and negative stock movements remain one SQL statement. Inventory receiving and adjustments are still needed to maintain stock; this safeguard has not yet been deployed or browser-tested.
