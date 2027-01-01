@@ -11,7 +11,7 @@ export default function App(){
  const [fullName,setFullName]=useState("");
  const [mode,setMode]=useState<"signin"|"signup">("signin");
  const [workspaceBusy,setWorkspaceBusy]=useState(false);
- const [overview,setOverview]=useState<{metrics:string[][];records:string[][]}|null>(null);
+ const [overview,setOverview]=useState<{metrics:string[][];records:string[][];branches?:{id:string;name:string;code:string}[];products?:{id:string;sku:string;name:string;selling_price:string|number}[]}|null>(null);
  const [overviewStatus,setOverviewStatus]=useState<"loading"|"ready"|"error">("loading");
  const [createBusy,setCreateBusy]=useState(false);
  const [createMessage,setCreateMessage]=useState("");
@@ -47,7 +47,7 @@ export default function App(){
     const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
-    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[]});setOverviewStatus("ready");}
+    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],branches:Array.isArray(body.branches)?body.branches:[],products:Array.isArray(body.products)?body.products:[]});setOverviewStatus("ready");}
    }catch{
     if(!cancelled){setOverview(null);setOverviewStatus("error");}
    }
@@ -72,7 +72,7 @@ export default function App(){
    try{
     const freshToken=await authClient.token();
     const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
-    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[]});setOverviewStatus("ready");}
+    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],branches:Array.isArray(data.branches)?data.branches:[],products:Array.isArray(data.products)?data.products:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
