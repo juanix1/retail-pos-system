@@ -12,7 +12,7 @@ export default async function handler(req:any,res:any){
  const body=req.body&&typeof req.body==="object"?req.body:{},branchId=typeof body.branch_id==="string"?body.branch_id:"",productId=typeof body.product_id==="string"?body.product_id:"",delta=Number(body.quantity_delta),reason=typeof body.reason==="string"?body.reason.trim().slice(0,80):"";
  if(!/^[0-9a-f-]{36}$/i.test(branchId)||!/^[0-9a-f-]{36}$/i.test(productId)||!Number.isFinite(delta)||delta===0||Math.abs(delta)>1000000||reason.length<3)return res.status(400).json({error:"Choose a branch, product, non-zero quantity adjustment and a reason."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select a workspace before adjusting stock.":"Workspace membership required."});
   if(!["owner","manager","stock_controller"].includes(m[0].role))return res.status(403).json({error:"Your role cannot adjust inventory."});
