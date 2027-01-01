@@ -34,11 +34,12 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE created_at >= date_trunc('day', now()) AND status = 'completed')::int AS today_count, COALESCE(SUM(total) FILTER (WHERE created_at >= date_trunc('day', now()) AND status = 'completed'),0)::text AS today_total FROM public.sales WHERE organisation_id = ${scopeId}`,
       sql`SELECT receipt_number AS ref, status, total::text AS value, created_at FROM public.sales WHERE organisation_id = ${scopeId} ORDER BY created_at DESC LIMIT 6`
     ]);
-        const options = await Promise.all([
+        const recentSales = await sql`SELECT s.id,s.receipt_number,s.status,s.total::text,b.name AS branch_name,s.created_at::text FROM public.sales s JOIN public.branches b ON b.id=s.branch_id WHERE s.organisation_id=${scopeId} ORDER BY s.created_at DESC LIMIT 50`;
+    const options = await Promise.all([
       sql`SELECT id, name, code FROM public.branches WHERE organisation_id = ${scopeId} AND is_active = true ORDER BY name LIMIT 100`,
       sql`SELECT id, sku, name, barcode, selling_price FROM public.products WHERE organisation_id = ${scopeId} AND is_active = true ORDER BY name LIMIT 200`
     ]);
-    return response.status(200).json({ metrics: [["Active products", String(products[0].active), products[0].total+" products in catalogue"], ["Sales today", String(sales[0].today_count), "Completed receipts only"], ["Revenue today", "KES "+Number(sales[0].today_total).toLocaleString("en-KE"), "Completed sales only"]], records: recent.map((r:any)=>[r.ref, new Date(r.created_at).toLocaleString("en-KE"), "KES "+Number(r.value).toLocaleString("en-KE"), r.status]) , branches: options[0], products: options[1]});
+    return response.status(200).json({ metrics: [["Active products", String(products[0].active), products[0].total+" products in catalogue"], ["Sales today", String(sales[0].today_count), "Completed receipts only"], ["Revenue today", "KES "+Number(sales[0].today_total).toLocaleString("en-KE"), "Completed sales only"]], records: recent.map((r:any)=>[r.ref, new Date(r.created_at).toLocaleString("en-KE"), "KES "+Number(r.value).toLocaleString("en-KE"), r.status]) , branches: options[0], products: options[1], recentSales});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
