@@ -46,3 +46,9 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 - The UI uses `POST /api/adjust-stock`; the API enforces owner/manager/stock-controller permissions, organisation ownership, required reason and non-negative stock balance.
 - Retail overview now fails closed when the user has multiple organisation memberships pending an explicit selector.
 - Supplier purchase orders and formal receiving against purchase orders remain separate future work.
+
+
+## Build verification (1 January 2027)
+- The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
+- This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
+- The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
