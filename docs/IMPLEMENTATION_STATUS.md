@@ -20,3 +20,9 @@ SQL query shapes and insert column sets were checked against the existing develo
 `POST /api/create-sale` creates a completed sale, snapshots product names/prices into sale lines, and writes negative stock movements. Branch and product ownership are checked. Inventory availability/oversell prevention and payment tender records still need to be added.
 
 The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
+
+## Interface connection
+
+The dashboard now includes a checkout form using live branch/product options. The server prices from the product catalogue and writes sale lines plus stock movements.
+
+The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
