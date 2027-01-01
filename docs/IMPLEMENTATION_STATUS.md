@@ -26,3 +26,7 @@ The new endpoint is committed on the development branch. It has not yet been dep
 The dashboard now includes a checkout form using live branch/product options. The server prices from the product catalogue and writes sale lines plus stock movements.
 
 The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
+
+## Additional safeguards
+
+Cash checkout now creates a confirmed `payment_records` row in the same SQL statement as the completed sale and stock movements. M-Pesa/card provider confirmation is not yet integrated; the current form is explicitly cash-only.
