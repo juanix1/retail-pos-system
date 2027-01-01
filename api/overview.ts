@@ -31,10 +31,10 @@ export default async function handler(request: any, response: any) {
     const scopeId = memberships[0].scope_id;
     const [products, sales, recent] = await Promise.all([
       sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE is_active)::int AS active FROM public.products WHERE organisation_id = ${scopeId}`,
-      sql`SELECT COUNT(*) FILTER (WHERE created_at >= date_trunc('day', now()))::int AS today_count, COALESCE(SUM(total) FILTER (WHERE created_at >= date_trunc('day', now()) AND status = 'completed'),0)::text AS today_total FROM public.sales WHERE organisation_id = ${scopeId}`,
+      sql`SELECT COUNT(*) FILTER (WHERE created_at >= date_trunc('day', now()) AND status = 'completed')::int AS today_count, COALESCE(SUM(total) FILTER (WHERE created_at >= date_trunc('day', now()) AND status = 'completed'),0)::text AS today_total FROM public.sales WHERE organisation_id = ${scopeId}`,
       sql`SELECT receipt_number AS ref, status, total::text AS value, created_at FROM public.sales WHERE organisation_id = ${scopeId} ORDER BY created_at DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Active products", String(products[0].active), products[0].total+" products in catalogue"], ["Sales today", String(sales[0].today_count), "Completed and in-progress receipts"], ["Revenue today", "KES "+Number(sales[0].today_total).toLocaleString("en-KE"), "Completed sales only"]], records: recent.map((r:any)=>[r.ref, new Date(r.created_at).toLocaleString("en-KE"), "KES "+Number(r.value).toLocaleString("en-KE"), r.status]) });
+    return response.status(200).json({ metrics: [["Active products", String(products[0].active), products[0].total+" products in catalogue"], ["Sales today", String(sales[0].today_count), "Completed receipts only"], ["Revenue today", "KES "+Number(sales[0].today_total).toLocaleString("en-KE"), "Completed sales only"]], records: recent.map((r:any)=>[r.ref, new Date(r.created_at).toLocaleString("en-KE"), "KES "+Number(r.value).toLocaleString("en-KE"), r.status]) });
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
