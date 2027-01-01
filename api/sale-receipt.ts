@@ -12,7 +12,7 @@ export default async function handler(req:any,res:any){
  const saleId=typeof req.query?.sale_id==="string"?req.query.sale_id:"";
  if(!/^[0-9a-f-]{36}$/i.test(saleId))return res.status(400).json({error:"Choose a valid sale."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before viewing receipts.":"Workspace membership required."});
   const sales=await sql`SELECT s.id,s.receipt_number,s.status,s.subtotal::text,s.tax_total::text,s.total::text,s.created_at::text,b.name AS branch_name FROM public.sales s JOIN public.branches b ON b.id=s.branch_id WHERE s.id=${saleId} AND s.organisation_id=${m[0].organisation_id}`;
