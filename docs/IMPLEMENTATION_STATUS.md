@@ -44,7 +44,7 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 ## Inventory adjustment interface
 - Added a branch/product stock movement form for positive receipts and negative corrections.
 - The UI uses `POST /api/adjust-stock`; the API enforces owner/manager/stock-controller permissions, organisation ownership, required reason and non-negative stock balance.
-- Retail overview now fails closed when the user has multiple organisation memberships pending an explicit selector.
+- Multi-workspace accounts now require an explicit active-workspace choice before operational data is shown.
 - Supplier purchase orders and formal receiving against purchase orders remain separate future work.
 
 
@@ -68,4 +68,14 @@ Cash checkout now aggregates duplicate product lines, locks the selected active 
 ## Organisation membership safety audit (1 January 2027)
 - The operational record-creation endpoint now rejects ambiguous multi-organisation membership with HTTP 409 rather than silently choosing the first membership.
 - Protected operational endpoints were reviewed for first-membership selection. The remaining `LIMIT 1` uses are limited to the workspace-creation existence guard and the `/api/me` membership-list response; neither is used to select an organisation for a business operation.
-- Users with multiple memberships still need an explicit workspace selector before using tenant-scoped operations. The APIs fail closed until that selector is implemented.
+- Multi-workspace accounts now require an explicit active-workspace choice; protected requests are scoped to that selected workspace and the API verifies membership on every protected request.
+
+
+## Final workspace and infrastructure verification — 2 January 2027
+
+- Multi-workspace accounts now require an explicit active-workspace choice when more than one membership exists. The choice is persisted in browser storage, changing it updates the active selection, and protected interface requests send the selected workspace ID.
+- Every protected API route is covered by the workspace-security test: bearer-token verification, selected-workspace header, membership validation, tenant-scoped lookup, and fail-closed handling unless exactly one membership matches.
+- The development security/build workflow passed after the explicit selector change: security tests, production build, and runtime smoke test.
+- The production Neon branch has its product migration applied and the public application tables verified. Production Neon Auth is provisioned, localhost origins are disabled, and the production Vercel origin is trusted.
+- Production-only database and Neon Auth environment variables are saved in the matching Vercel project. This does not mean a new production deployment has occurred.
+- Fresh Vercel deployments are currently blocked by the team's daily deployment API quota. The tested code remains on the `development` branch; production `main` has not been replaced.
