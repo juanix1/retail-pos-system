@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 
 const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
 const issuer = process.env.NEON_AUTH_ISSUER;
@@ -30,7 +30,7 @@ export default async function handler(request: any, response: any) {
     userId = verified.payload.sub;
   } catch (error) {
     // Keep the response generic, but log the verifier reason server-side for diagnosis.
-    console.error("Neon Auth JWT verification failed", error instanceof Error ? { name: error.name, message: error.message } : String(error));
+    console.error("Neon Auth JWT verification failed", { error: error instanceof Error ? { name: error.name, message: error.message } : String(error), expectedIssuer: issuer, tokenIssuer: (() => { try { return decodeJwt(token).iss ?? null; } catch { return "unreadable"; } })() });
     return response.status(401).json({ error: "Session is invalid or expired." });
   }
 
